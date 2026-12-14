@@ -20,6 +20,23 @@ check('noninteger pixel count rejected',()=>assert.throws(()=>O.fov(10,20,1000.5
 check('object inside focus rejected for FOV',()=>assert.throws(()=>O.fov(10,9,1000,500,5)));
 check('DOF finite boundaries and physical blur diameter',()=>{const f=12,s=250,N=8,c=4.8;const r=O.dof(f,s,N,c);const v0=f*s/(s-f);for(const d of [r.near,r.far]){const v=f*d/(d-f);close((f/N)*Math.abs(v-v0)/v,c/1000)}assert.ok(r.near<s&&r.far>s)});
 check('DOF hyperfocal boundary',()=>{const f=12,N=8,c=4.8,H=f*f/(N*c/1000)+f;const r=O.dof(f,H,N,c);assert.equal(r.far,Infinity);close(r.near,H/2)});
+// Independent decimal inputs: 12² × 1000 / (8 × 4.8) + 12 = 3762 mm.
+// Computing s with the production formula would mask rounding at the boundary.
+check('DOF at a manually entered hyperfocal distance',()=>{
+  const r=O.dof(12,3762,8,4.8);
+  close(r.near,1881);
+  assert.equal(r.far,Infinity);
+  assert.equal(r.range,Infinity);
+});
+check('DOF keeps nearby finite distances distinct',()=>{
+  const below=O.dof(12,3761.999999,8,4.8);
+  assert.ok(Number.isFinite(below.far) && below.far>3762);
+  assert.equal(O.dof(12,3762.000001,8,4.8).far,Infinity);
+});
+check('DOF at the computed hyperfocal distance for a short lens',()=>{
+  const H=O.dof(2.8,250,5.6,5.5).H;
+  assert.equal(O.dof(2.8,H,5.6,5.5).far,Infinity);
+});
 check('DOF rejects zero tolerance',()=>assert.throws(()=>O.dof(12,250,8,0)));
 check('all mount pairings',()=>{close(O.mount('CS','C').t,5);close(O.mount('C','CS').t,-5);close(O.mount('C','C').t,0);close(O.mount('CS','CS').t,0)});
 check('Scheimpflug intersection consistency',()=>{const u=250,f=12,theta=45,r=O.tilt(f,u,theta);close(u/Math.tan(theta*Math.PI/180),r.v/Math.tan(r.thetaImage*Math.PI/180));close(r.intersection,250)});

@@ -9,7 +9,13 @@ function lens(f,u,h){positive(f,'焦距');positive(u,'物距');positive(h,'物�
 function sensor(nx,ny,p){positive(nx,'横向像素数');positive(ny,'纵向像素数');if(!Number.isSafeInteger(nx)||!Number.isSafeInteger(ny))throw Error('像素数必须为正整数');positive(p,'像元');return {w:nx*p/1000,h:ny*p/1000}}
 function fov(f,u,nx,ny,p){positive(f,'焦距');if(!(finite(u,'物距')>f))throw Error('实像要求物距大于焦距');const {w,h}=sensor(nx,ny,p),m=f/(u-f);return {w,h,m,fx:w/m,fy:h/m,sampling:p/m,angle:2*deg(Math.atan(w/(2*f*(u/(u-f)))))}}
 function focal(u,width,nx,ny,p){positive(u,'物距');positive(width,'视场');const {w,h}=sensor(nx,ny,p),m=w/width;return {f:u*m/(1+m),m,fy:h/m,sampling:p/m,w,h}}
-function dof(f,s,N,cum){positive(f,'焦距');positive(s,'对焦距离');positive(N,'光圈');positive(cum,'弥散圆');if(s<=f)throw Error('对焦距离必须大于焦距');const K=f*f/(N*cum/1000),H=K+f,near=s*K/(K+s-f),far=s-f>=K?Infinity:s*K/(K-s+f);return {H,near,far,range:far-near}}
+function dof(f,s,N,cum){positive(f,'焦距');positive(s,'对焦距离');positive(N,'光圈');positive(cum,'弥散圆');if(s<=f)throw Error('对焦距离必须大于焦距');
+  const K=f*f/(N*cum/1000),H=K+f,near=s*K/(K+s-f);
+  // Decimal inputs can put H a few rounding steps above the exact boundary.
+  const atOrBeyondH = H - s <= 4 * Number.EPSILON * s;
+  const far = atOrBeyondH ? Infinity : s*K/(K-(s-f));
+  return {H,near,far,range:far-near};
+}
 function mount(camera,lensType){const d={C:17.526,CS:12.526};if(!Object.hasOwn(d,camera)||!Object.hasOwn(d,lensType))throw Error('未知接口');const t=d[lensType]-d[camera];return {cam:d[camera],lens:d[lensType],t,status:t>0?'需 5 mm 间隔':t<0?'常规正厚度环不可行':'名义法兰距匹配'}}
 function tilt(f,u,theta){positive(f,'焦距');positive(u,'物距');if(u<=f)throw Error('轴上物距必须大于焦距');if(Math.abs(finite(theta,'倾角'))>=90)throw Error('倾角须在 −90° 与 90° 之间');const m=f/(u-f);return {m,v:f*u/(u-f),thetaImage:deg(Math.atan(m*Math.tan(rad(theta)))),intersection:theta===0?Infinity:u/Math.abs(Math.tan(rad(theta)))}}
 function triangle(b,a,fx,fy,cx,cy,px,py){positive(b,'基线');positive(fx,'fx');positive(fy,'fy');if(!(finite(a,'倾角')>0&&a<90))throw Error('倾角须在 0° 与 90° 之间');[cx,cy,px,py].forEach(x=>finite(x,'像素坐标'));const q=(px-cx)/fx,r=(py-cy)/fy,k=Math.tan(rad(a)),d=q+k;if(d<=1e-10)throw Error('射线近平行于光平面或交点在相机后方');const z=b/d;return {x:q*z,y:r*z,z,dz:b/(fx*d*d),z0:b/k}}
