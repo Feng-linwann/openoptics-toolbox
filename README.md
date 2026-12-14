@@ -4,6 +4,8 @@
 
 面向光电专业学生、实验教学与机器视觉原型设计的轻量计算工具箱。无需安装、无需联网、无需后端；所有参数均在浏览器本地处理。首版以中文界面为主，附英文模块名称与术语。
 
+[在线使用 / Launch](https://feng-linwann.github.io/openoptics-toolbox/) · [跟做算例：条纹移动 0.1 px，深度变化多少？](docs/laser-triangulation.md) · [反馈计算问题](https://github.com/Feng-linwann/openoptics-toolbox/issues/new?template=calculation.md)
+
 ## Quick start / 快速开始
 
 下载或克隆仓库后，使用 Chrome、Edge 或其他现代浏览器打开 `index.html`。也可将该文件单独复制到手机或电脑离线使用。选择模块，修改参数，点击计算。可以导出当前输入及结果的 JSON 文件，便于保留实验设计记录。
